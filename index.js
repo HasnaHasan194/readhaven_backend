@@ -21,12 +21,27 @@ app.use(cors({
 }));
 app.use(morgan('dev'));
 
-mongoose.connect(globalThis.process.env.MONGO_URL)
-.then(()=>console.log("mongodb connected"))
-.catch((error)=>console.log(error))
+// mongoose.connect(globalThis.process.env.MONGO_URL)
+// .then(()=>console.log("mongodb connected"))
+// .catch((error)=>console.log(error))
+if (!process.env.MONGO_URL) {
+    throw new Error("MONGO_URL is missing");
+}
+mongoose.connect(process.env.MONGO_URL)
+    .then(() => console.log("MongoDB connected successfully"))
+    .catch((error) => console.error("MongoDB connection failed:", error.message));
 
 app.use('/api/users',UserRoute)
 app.use('/api/admin',AdminRoute)
+
+// Health check route
+app.get("/", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "ReadHaven Backend is running successfully!"
+    });
+});
+
 
 app.use((err, req, res, next) => {
     console.error("Error Middleware Triggered:", err.message);
@@ -45,6 +60,11 @@ app.use((err, req, res, next) => {
 });
 
 
-const  PORT=globalThis.process.env.PORT
-app.listen(PORT,console.log(`running on port ${PORT}`));
+// const  PORT=globalThis.process.env.PORT
+// app.listen(PORT,console.log(`running on port ${PORT}`));
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on port ${PORT}`);
+});
 
